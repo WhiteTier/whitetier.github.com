@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,7 +14,7 @@
   --display:"DM Sans",system-ui,sans-serif; --dur:1s; --ease:cubic-bezier(.22,.8,.24,1); --slide:cubic-bezier(.6,.05,.25,1); --step:.1s; --body:"DM Sans",system-ui,sans-serif;
 }
 html[data-theme="dark"]{
-  --bg:#0d1120; --card:#171d30; --ink:#eef1f8; --muted:#98a2bb; --line:#272f48; --accent:#8aa6ff; --soft:#1f2740;
+  --bg:#050608; --card:#111318; --ink:#f1f3f7; --muted:#a0a6b2; --line:#292d35; --accent:#aebcff; --soft:#1a1e25;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -69,7 +69,7 @@ h1{font-family:var(--display);font-size:clamp(28px,6vw,46px);line-height:1.1;mar
 .mt span:last-child{text-align:center;line-height:1.25}
 @media (min-width:760px){.mtabs{display:grid;grid-template-columns:repeat(var(--cols,7),minmax(0,1fr));overflow:visible;cursor:default}.mt{flex:none;min-width:0;padding:10px 6px 8px}}
 .mi,.ic{display:grid;place-items:center;border-radius:50%;color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--card));border:1px solid color-mix(in srgb,var(--c) 40%,transparent);flex:none}
-.mi{width:34px;height:34px}.mi svg{width:19px;height:19px}
+.mi{width:34px;height:34px;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--c) 58%,transparent));box-shadow:0 0 10px color-mix(in srgb,var(--c) 22%,transparent)}.mi svg{width:19px;height:19px}
 .mt:hover .mi svg{animation:wiggle 1s ease-in-out}
 .mt[aria-pressed="true"] .mi svg{animation:wiggle 1.2s ease-in-out}
 .enter .hero{animation:fadeUp var(--dur) var(--ease) both}
@@ -89,9 +89,14 @@ input{font:inherit;width:100%;padding:12px 16px;border:1px solid var(--line);bac
 .pc{display:flex;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .enter .pc{animation:fadeUp var(--dur) var(--ease) both;animation-delay:calc(var(--i,0)*var(--step))}
 .rkb{flex:none;width:58px;display:grid;place-items:center;font-family:var(--display);font-size:24px;background:var(--soft);color:var(--muted)}
-.rkb.r1{background:linear-gradient(160deg,#ffd75a,#e0a800);color:#4a3600}
-.rkb.r2{background:linear-gradient(160deg,#dfe5ee,#9aa5b3);color:#2d3542}
-.rkb.r3{background:linear-gradient(160deg,#e3a779,#b87a4b);color:#3d2210}
+.rkb.r1{background:linear-gradient(145deg,#fff8c9 0%,#ffd84d 34%,#e3a900 72%,#9b6500 100%);color:#3b2900;box-shadow:0 0 12px #ffd84d99,0 0 30px #f2b70566,inset 0 1px 0 #fff9;position:relative}
+.rkb.r2{background:linear-gradient(145deg,#fff 0%,#e8eef5 36%,#aebbc9 72%,#748292 100%);color:#26313d;box-shadow:0 0 12px #e3edf899,0 0 28px #b9c8d866,inset 0 1px 0 #fff}
+.rkb.r3{background:linear-gradient(145deg,#fffaff 0%,#e5ddff 30%,#b7a9e8 66%,#7965b8 100%);color:#30234f;box-shadow:0 0 12px #c9b7ff99,0 0 28px #9d83ef66,inset 0 1px 0 #fff}
+.rkb.r4{background:linear-gradient(145deg,#ffe0c2 0%,#d9955e 38%,#a85e32 72%,#67351f 100%);color:#3c1c0c;box-shadow:0 0 12px #e69a6599,0 0 28px #c7794f66,inset 0 1px 0 #fff}
+.pc:has(.rkb.r1){border-color:#e9b91e88;box-shadow:0 0 0 1px #f5c54222,0 8px 30px #e6ad1420}
+.pc:has(.rkb.r2){border-color:#cbd6e488;box-shadow:0 0 0 1px #e7eef522,0 8px 26px #b9c8d822}
+.pc:has(.rkb.r3){border-color:#b9a6ed99;box-shadow:0 0 0 1px #c9b7ff22,0 8px 26px #9d83ef24}
+.pc:has(.rkb.r4){border-color:#d58b5c99;box-shadow:0 0 0 1px #e9a87922,0 8px 26px #c7794f24}
 .pcb{flex:1;min-width:0;padding:14px 16px}
 .pt{display:flex;align-items:center;gap:12px}
 .av{width:42px;height:42px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-family:var(--display);font-size:20px;flex:none}
@@ -104,7 +109,7 @@ input{font:inherit;width:100%;padding:12px 16px;border:1px solid var(--line);bac
 .tbs{display:flex;flex-wrap:wrap;gap:10px 12px}
 .tb{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;cursor:pointer;font:inherit}
 .enter .tb{animation:popIn .9s var(--ease) both;animation-delay:calc(var(--i,0)*var(--step) + var(--j,0)*.12s + .3s)}
-.ic{width:40px;height:40px}.ic svg{width:21px;height:21px}
+.ic{width:40px;height:40px;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--c) 58%,transparent));box-shadow:0 0 11px color-mix(in srgb,var(--c) 24%,transparent)}.ic svg{width:21px;height:21px}
 .pic{display:block;object-fit:contain;width:24px;height:24px;pointer-events:none;user-select:none}
 .ic .pic{width:27px;height:27px}
 .mt:hover .mi .pic,.mt[aria-pressed="true"] .mi .pic{animation:wiggle 1s ease-in-out}
@@ -117,6 +122,27 @@ input{font:inherit;width:100%;padding:12px 16px;border:1px solid var(--line);bac
 .tag{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);letter-spacing:.5px}
 .msg{padding:44px 16px;text-align:center;color:var(--muted)}
 .foot{margin:14px 4px 0;font-size:13px;color:var(--muted)}
+
+/* Tier Tester profile cards: four across on desktop, single column on phones */
+.tester-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px;margin:8px 0 18px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(120deg,var(--card),color-mix(in srgb,var(--accent) 9%,var(--card)));box-shadow:0 12px 34px #00000012}
+.tester-head h1{font-size:clamp(28px,5vw,40px)}
+.tester-count{flex:none;text-align:center;min-width:78px;padding:9px 13px;border-radius:16px;background:var(--soft);border:1px solid var(--line)}
+.tester-count b{display:block;font-size:24px;line-height:1.1}.tester-count span{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+.tester-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;align-items:stretch}
+.tester-card{position:relative;isolation:isolate;min-width:0;min-height:0;display:flex;flex-direction:column;transition:transform .25s,border-color .25s,box-shadow .25s}
+.tester-card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 14px 34px #0002}
+.tester-card .pcb{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:14px;min-width:0;height:100%}
+.tester-profile{display:flex;align-items:center;gap:10px;min-width:0}
+.tester-skin{width:52px;height:52px;flex:none;border-radius:14px;object-fit:cover;background:var(--soft);border:1px solid var(--line);box-shadow:0 5px 18px #0002}
+.tester-meta{min-width:0;flex:1}.tester-name{font-size:14px;font-weight:800;overflow-wrap:anywhere;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tester-role{display:inline-flex;padding:2px 7px;border-radius:999px;font-size:9px;letter-spacing:.7px;font-weight:800;text-transform:uppercase;background:color-mix(in srgb,var(--accent) 15%,var(--card));color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.tester-desc{color:var(--muted);font-size:12px;margin-top:5px;overflow-wrap:anywhere;line-height:1.35}
+.tester-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.tester-score{text-align:left;font-size:21px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}.tester-score small{display:block;font-size:10px;line-height:1.5;color:var(--muted);font-weight:600}
+
+@media(min-width:601px) and (max-width:900px){.tester-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.tester-head{padding:16px}.tester-list{grid-template-columns:minmax(0,1fr);gap:11px}.tester-card{min-height:0}.tester-card .pcb{padding:12px;gap:10px}.tester-profile{gap:11px}.tester-skin{width:54px;height:54px;border-radius:14px}.tester-name{font-size:15px}.tester-desc{font-size:12px}.tester-actions{gap:10px}.tester-score{font-size:22px}}
+
 .demo{background:var(--soft);border:1px dashed var(--accent);border-radius:14px;padding:10px 14px;margin-bottom:16px;font-size:14px}
 
 .single .pcb{display:flex;align-items:center;gap:12px}
@@ -285,6 +311,9 @@ const store = {bedrock:undefined, java:undefined, testers:undefined};   // undef
 const demo = {bedrock:false, testers:false};
 const mode = {bedrock:"Overall", java:"Overall"};
 let view = "bedrock", query = "", updated = "", testersHasCount = false, infoOpen = false;
+function defaultTesterDescription(name){return String(name).toUpperCase().includes(OWNER)?"I am owner":"I am a tester"}
+function profileFor(name){return {description:defaultTesterDescription(name),skin:""}}
+
 
 document.title = SERVER_NAME;
 $("brand").textContent = SERVER_NAME;
@@ -305,7 +334,7 @@ function setTheme(t,save){
   $("theme").innerHTML = t==="dark"?SUN:MOON;
   if(save){ try{localStorage.setItem("theme",t)}catch(e){} }
 }
-let savedTheme="light"; try{ savedTheme=localStorage.getItem("theme")||"light" }catch(e){}
+let savedTheme="dark"; try{ savedTheme=localStorage.getItem("theme")||"dark" }catch(e){}
 setTheme(savedTheme,false);
 $("theme").onclick=()=>{
   const dark=document.documentElement.dataset.theme!=="dark";
@@ -353,7 +382,7 @@ function badge(n,t,j){
   return `<button type="button" class="tb" data-m="${esc(n)}" data-t="${t}" style="--c:${mi.c};--j:${j}" aria-label="${esc(n)} ${t}"><span class="ic">${iconHTML(n)}</span>${chip(t)}</button>`;
 }
 function playerCard(x,i,m,d){
-  const p=x.p, rk=`<div class="rkb ${x.rank<=3?"r"+x.rank:""}">${x.rank}</div>`;
+  const p=x.p, rk=`<div class="rkb ${x.rank<=4?"r"+x.rank:""}">${x.rank}</div>`;
   if(m!=="Overall")   // one gamemode picked: show only that gamemode's tier and points
     return `<article class="pc single" style="--i:${Math.min(i,12)}">${rk}<div class="pcb"><div class="pt">${avatar(p.name)}<div class="pn"><div class="nm2">${esc(p.name)} ${tag(p)}</div><div class="ps">${x.score} pts</div></div></div><div class="tbs">${badge(m,p.tiers[m],0)}</div></div></article>`;
   const mods=d.modes.filter(n=>p.tiers[n]);
@@ -428,15 +457,15 @@ function fillBoard(key){
 
 function testersView(){
   const d=store.testers;
-  const head=`<div class="hero"><div><h1>Tier Testers</h1><p class="sub">Ranked by total players tested. Message one in our Discord to get tested.</p></div></div>`;
+  const count=d&&Array.isArray(d)?d.length:0;
+  const head=`<div class="tester-head"><div><h1>Tier Testers</h1><p class="sub">Meet the people behind the tests. Profiles are ordered by total players tested.</p></div><div class="tester-count"><b>${count}</b><span>Testers</span></div></div>`;
   if(d===undefined) return head+`<div class="card"><div class="msg">Loading testers…</div></div>`;
   if(d===null||d.error) return head+`<div class="card"><div class="msg">${d&&d.error?"Couldn't load the tester list.":"The tester list is coming soon."}</div></div>`;
   const list=testersHasCount?[...d].sort((a,b)=>b.tested-a.tested||a.name.localeCompare(b.name)):[...d];
-  let rk=0, prev=null; list.forEach((t,i)=>{ if(t.tested!==prev){rk=i+1;prev=t.tested} t.rank=rk; });
-  const sub=t=>[t.role,t.modes].filter(Boolean).map(esc).join(" · ");
   return head+(demo.testers?demoBox("Showing demo data."):"")+
-    `<div class="plist">`+list.map((t,i)=>`<article class="pc" style="--i:${Math.min(i,12)}">${testersHasCount?`<div class="rkb ${t.rank<=3?"r"+t.rank:""}">${t.rank}</div>`:""}`+
-      `<div class="pcb"><div class="pt">${avatar(t.name)}<div class="pn"><div class="nm2">${esc(t.name)}</div><div class="ps">${sub(t)}</div></div>${testersHasCount?`<div class="tnum">${t.tested}<small>tested</small></div>`:""}</div></div></article>`).join("")+`</div>`;
+    `<div class="tester-list">`+list.map((t,i)=>{const profile=profileFor(t.name);const isOwner=String(t.name).toUpperCase().includes(OWNER);const role=isOwner?"Owner":"Tester";const desc=profile.description||defaultTesterDescription(t.name);const skin=profile.skin?`<img class="tester-skin" src="${profile.skin}" alt="${esc(t.name)} profile skin">`:`<div class="tester-skin" style="display:grid;place-items:center;font-size:26px;font-weight:800">${esc((t.name.trim()[0]||"?").toUpperCase())}</div>`;
+      return `<article class="pc tester-card" style="--i:${Math.min(i,12)}"><div class="pcb"><div class="tester-profile">${skin}<div class="tester-meta"><div class="tester-name">${esc(t.name)} <span class="tester-role">${role}</span></div><div class="tester-desc">${esc(desc)}</div></div></div><div class="tester-actions">${testersHasCount?`<div class="tester-score">${t.tested}<small>players tested</small></div>`:""}</div></div></article>`;
+    }).join("")+`</div>`;
 }
 
 function aboutView(){
