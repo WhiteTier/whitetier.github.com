@@ -248,6 +248,8 @@ const GROUP_POINTS = {
 GROUPS.forEach(g=>{ for(let n=1;n<=6;n++){ const t=g+n; POINTS[t]=GROUP_POINTS[g][n-1]; TIERS.push(t); } });
 const GROUP_COLORS = {GT:"#f2b705",HT:"#5ad0e6",LT:"#5fc27a",NT:"#b9a6e8",BT:"#e08a8a"};
 const COLORS = {}; TIERS.forEach(t=>COLORS[t]=GROUP_COLORS[t.slice(0,2)]);
+// Retired: a tier with an R in front (RHT1) looks and scores the same as HT1
+const baseTier = t => String(t==null?"":t).replace(/^R(?=(GT|HT|LT|NT|BT)[1-6]$)/,"");
 
 /* gamemode icons: the site picks one from the gamemode's name; unknown names get a shield */
 const P = {
@@ -347,7 +349,7 @@ $("theme").onclick=()=>{
 function buildPlayers(list,modes){
   const players=(list||[]).map(r=>{
     const p={name:String(r.player||"").trim(), status:String(r.status||"").trim().toUpperCase(), tiers:{}, points:0};
-    modes.forEach(m=>{ const t=String((r.tiers||{})[m]||"").trim().toUpperCase(); if(POINTS[t]!==undefined){p.tiers[m]=t;p.points+=POINTS[t]} });
+    modes.forEach(m=>{ const t=String((r.tiers||{})[m]||"").trim().toUpperCase(); if(POINTS[baseTier(t)]!==undefined){p.tiers[m]=t;p.points+=POINTS[baseTier(t)]} });
     return p;
   }).filter(p=>p.name);
   return {players,modes};
@@ -358,7 +360,7 @@ function buildTesters(list){
 }
 
 /* ---------- small helpers ---------- */
-const chip=t=>`<span class="chip" style="background:${COLORS[t]}">${t}</span>`;
+const chip=t=>`<span class="chip" style="background:${COLORS[baseTier(t)]}">${t}</span>`;
 const avatar=n=>`<span class="av">${esc(n.trim()[0]||"?").toUpperCase()}</span>`;
 const tag=p=>p.status?`<span class="tag">${esc(p.status)}</span>`:"";
 const demoBox=txt=>`<div class="demo">${txt}</div>`;
@@ -370,7 +372,7 @@ function legendHTML(){
 function ranked(d,m){
   const l = m==="Overall"
     ? d.players.filter(p=>Object.keys(p.tiers).length).map(p=>({p,score:p.points}))
-    : d.players.filter(p=>p.tiers[m]).map(p=>({p,score:POINTS[p.tiers[m]]}));
+    : d.players.filter(p=>p.tiers[m]).map(p=>({p,score:POINTS[baseTier(p.tiers[m])]}));
   l.sort((a,b)=>b.score-a.score||a.p.name.localeCompare(b.p.name));
   l.forEach((x,i)=>x.rank=i+1);
   return l;
@@ -444,7 +446,7 @@ function boardView(key){
     `<div class="hero"><div><h1 id="htitle">${title}</h1><p class="sub" id="hsub">${subtxt}</p></div></div>`+
     (demo[key]?demoBox("Showing demo data."):"")+
     `<button class="infobtn" id="infobtn" aria-expanded="${infoOpen}">${INFO_ICON}Information</button>`+
-    `<div class="card infopanel" id="infopanel" ${infoOpen?"":"hidden"}><p style="margin:0 0 6px">Each tier has its listed point value (GT1 = 155 down to BT6 = 10). ?? means not tested and is worth 0 points. A player's overall score is the sum of their points in every gamemode. Tap an icon on a player to see the gamemode and tier.</p><div class="legend" style="padding:0">${legendHTML()}</div></div>`+
+    `<div class="card infopanel" id="infopanel" ${infoOpen?"":"hidden"}><p style="margin:0 0 6px">Each tier has its listed point value (GT1 = 155 down to BT6 = 10). ?? means not tested and is worth 0 points. A player's overall score is the sum of their points in every gamemode. Tap an icon on a player to see the gamemode and tier. An R before a tier (like RHT1) means that gamemode was not tested for 15 days.</p><div class="legend" style="padding:0">${legendHTML()}</div></div>`+
     `<div class="bar"><input id="q" type="search" placeholder="Search player" aria-label="Search player" value="${esc(query)}"></div>`+
     `<div id="list" class="plist"></div>`+
     `<p class="foot" id="foot">${updated?"Checked "+updated+" · refreshes automatically":""}</p>`;
@@ -515,7 +517,7 @@ function render(enter){
     placeSlider(false);
     $("infobtn").onclick=()=>{ infoOpen=!infoOpen; $("infopanel").hidden=!infoOpen; $("infobtn").setAttribute("aria-expanded",infoOpen); };
     const q=$("q"); q.oninput=()=>{ query=q.value.trim(); $("view").className=""; fillBoard(view); };
-    $("list").onclick=e=>{ const b=e.target.closest(".tb"); if(b) showToast(`${b.dataset.m} · ${b.dataset.t} · ${POINTS[b.dataset.t]} pts`); };
+    $("list").onclick=e=>{ const b=e.target.closest(".tb"); if(b) showToast(`${b.dataset.m} · ${b.dataset.t} · ${POINTS[baseTier(b.dataset.t)]} pts`); };
     if(wasTyping){ q.focus(); q.setSelectionRange(q.value.length,q.value.length); }
   }
 }
