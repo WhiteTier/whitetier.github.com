@@ -193,10 +193,16 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);bor
 }
 .av.sk{padding:0;overflow:hidden;cursor:pointer}
 .av.sk img{width:100%;height:100%;display:block;image-rendering:pixelated;object-fit:cover}
+.av.sk.bust{width:66px;height:66px;border-radius:16px}
+.av.sk.bust img{image-rendering:auto}
 .skv{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px}
 .skv[hidden]{display:none}
 .skc{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:24px 32px;text-align:center;max-width:90vw}
+.skc{position:relative}
+.skc canvas{display:block;margin:0 auto 10px;touch-action:none;cursor:grab;max-width:100%}
 .skc img{display:block;margin:0 auto 14px;height:min(320px,55vh);width:auto;aspect-ratio:1/2;image-rendering:pixelated}
+.skc img[hidden],.skc canvas[hidden]{display:none}
+.skx{position:absolute;top:10px;right:12px;width:32px;height:32px;border:0;border-radius:10px;background:var(--soft);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
 .skc b{font-family:var(--display);font-size:20px}
 .skc small{display:block;color:var(--muted);margin-top:4px}
 </style>
@@ -227,7 +233,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);bor
   </div>
 </nav>
 
-<div id="skv" class="skv" hidden role="dialog" aria-label="Player skin"><div class="skc"><img id="skimg" alt="" draggable="false"><b id="sknm"></b><small id="sknote"></small></div></div>
+<div id="skv" class="skv" hidden role="dialog" aria-label="Player skin"><div class="skc"><button class="skx" id="skx" aria-label="Close">&times;</button><canvas id="skcv" width="260" height="340"></canvas><img id="skimg" alt="" draggable="false" hidden><b id="sknm"></b><small id="sknote"></small></div></div>
 <script>
 /* ============ SETTINGS: edit this part ============ */
 const SERVER_NAME = "WhiteTier";
@@ -370,7 +376,7 @@ function buildTesters(list){
 
 /* ---------- small helpers ---------- */
 const chip=t=>`<span class="chip" style="background:${COLORS[baseTier(t)]}">${t}</span>`;
-const avatar=n=>{ const a=getArt(n); return a?`<span class="av sk" data-sk="${esc(n)}" role="button" tabindex="0" title="View skin"><img src="${a.head}" alt="" draggable="false"></span>`:`<span class="av">${esc(n.trim()[0]||"?").toUpperCase()}</span>`; };
+const avatar=n=>{ const a=getArt(n); return a?`<span class="av sk${a.bust?" bust":""}" data-sk="${esc(n)}" role="button" tabindex="0" title="View skin"><img src="${a.bust||a.head}" alt="" draggable="false"></span>`:`<span class="av">${esc(n.trim()[0]||"?").toUpperCase()}</span>`; };
 const tag=p=>p.status?`<span class="tag">${esc(p.status)}</span>`:"";
 const demoBox=txt=>`<div class="demo">${txt}</div>`;
 
@@ -425,14 +431,80 @@ async function loadSkins(){
   }catch(e){}
   if(changed) skinsVer++;
 }
-function openSkin(name){
-  const a=getArt(name); if(!a) return;
-  $("skimg").src=a.body; $("sknm").textContent=name;
-  $("sknote").textContent=skinSrc[skinKey(name)]?"Skin":"Default skin";
-  $("skv").hidden=false;
+
+/* ---------- 3D busts for the leaderboard cards: drawn once per skin, then used as plain pictures ---------- */
+let bustViewer=null, bustBusy=false, bustAgain=false;
+function bustJobs(){
+  const jobs=[];
+  if(defaultArt) jobs.push([defaultArt,DEFAULT_SKIN]);
+  for(const k of Object.keys(skinSrc)) if(skinArt[k]) jobs.push([skinArt[k],"data:image/png;base64,"+skinSrc[k]]);
+  return jobs;
 }
-$("skv").onclick=()=>{ $("skv").hidden=true; };
-document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("skv").hidden=true; });
+let bustFailAt=0;
+async function renderBusts(){
+  if(bustBusy){ bustAgain=true; return; }
+  if(Date.now()-bustFailAt<600000) return;            // 3D did not load: try again in 10 minutes
+  bustBusy=true;
+  try{
+    do{
+      bustAgain=false;
+      await loadSV();
+      if(!bustViewer){
+        const cv=document.createElement("canvas");
+        bustViewer=new skinview3d.SkinViewer({canvas:cv,width:160,height:160,pixelRatio:1,preserveDrawingBuffer:true,renderPaused:true});
+        bustViewer.controls.enabled=false;
+        bustViewer.playerWrapper.rotation.y=BUST_TURN;
+        bustViewer.camera.position.set(0,BUST_Y,BUST_DIST);
+        bustViewer.controls.target.set(0,BUST_Y,0);
+        bustViewer.controls.update();
+      }
+      let n=0;
+      for(const [art,url] of bustJobs()){
+        if(art.bust) continue;
+        await bustViewer.loadSkin(url);
+        bustViewer.controls.update(); bustViewer.render();
+        art.bust=bustViewer.canvas.toDataURL("image/png"); n++;
+      }
+      if(n){ skinsVer++; if(loadedOnce) render(false); }
+    }while(bustAgain);
+  }catch(e){ bustFailAt=Date.now(); }                   // no 3D: the cards keep the flat head
+  bustBusy=false;
+}
+const BUST_TURN=0.5, BUST_Y=8, BUST_DIST=30;
+/* ---------- 3D skin viewer (skinview3d, loaded the first time someone taps a head) ---------- */
+const SV_URL="https://cdn.jsdelivr.net/npm/skinview3d@3.4.2/bundles/skinview3d.bundle.js";
+let svLoad=null, viewer=null;
+const loadSV=()=>window.skinview3d?Promise.resolve():(svLoad||(svLoad=new Promise((ok,no)=>{
+  const s=document.createElement("script"); s.src=SV_URL; s.onload=ok; s.onerror=()=>{svLoad=null;no(new Error("viewer"))}; document.head.appendChild(s);
+})));
+const skinURL=n=>{ const s=skinSrc[skinKey(n)]||skinSrc.default; return s?"data:image/png;base64,"+s:DEFAULT_SKIN; };
+function closeSkin(){ $("skv").hidden=true; if(viewer) viewer.renderPaused=true; }
+async function openSkin(name){
+  const a=getArt(name); if(!a) return;
+  $("sknm").textContent=name;
+  $("sknote").textContent=skinSrc[skinKey(name)]?"Drag to rotate":"Default skin \u00b7 drag to rotate";
+  $("skimg").src=a.body; $("skimg").hidden=true; $("skcv").hidden=false;
+  $("skv").hidden=false;
+  try{
+    await loadSV();
+    if($("skv").hidden) return;
+    const w=Math.min(280,window.innerWidth-90), hgt=Math.min(380,Math.round(window.innerHeight*0.55));
+    if(!viewer){
+      viewer=new skinview3d.SkinViewer({canvas:$("skcv"),width:w,height:hgt,skin:skinURL(name)});
+      viewer.playerWrapper.rotation.y=0.5;
+      viewer.animation=new skinview3d.IdleAnimation();
+      viewer.controls.enableZoom=false;
+    }else{
+      viewer.width=w; viewer.height=hgt;
+      await viewer.loadSkin(skinURL(name));
+    }
+    viewer.renderPaused=false;
+  }catch(e){                                             // no 3D (blocked or offline): show the flat character instead
+    $("skcv").hidden=true; $("skimg").hidden=false;
+  }
+}
+$("skv").onclick=e=>{ if(e.target.closest(".skc")&&e.target.id!=="skx") return; closeSkin(); };
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSkin(); });
 document.addEventListener("click",e=>{ const el=e.target.closest(".av.sk"); if(el) openSkin(el.dataset.sk); });
 const INFO_ICON='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>';
 
@@ -657,7 +729,7 @@ async function loadData(){
 let lastSig="", loadedOnce=false;
 async function refresh(){
   const j=await loadData();
-  await defaultReady; await loadSkins();
+  await defaultReady; await loadSkins(); renderBusts();
   if(j){
     const modes=Array.isArray(j.gamemodes)?j.gamemodes:[];
     const b=buildPlayers(j.bedrock,modes), jv=buildPlayers(j.java,modes), t=buildTesters(j.testers);
