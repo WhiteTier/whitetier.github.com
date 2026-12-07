@@ -191,6 +191,14 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);bor
 @media (max-width:640px){
   .fab{padding:12px 14px}
 }
+.av.sk{padding:0;overflow:hidden;cursor:pointer}
+.av.sk img{width:100%;height:100%;display:block;image-rendering:pixelated;object-fit:cover}
+.skv{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px}
+.skv[hidden]{display:none}
+.skc{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:24px 32px;text-align:center;max-width:90vw}
+.skc img{display:block;margin:0 auto 14px;height:min(320px,55vh);width:auto;aspect-ratio:1/2;image-rendering:pixelated}
+.skc b{font-family:var(--display);font-size:20px}
+.skc small{display:block;color:var(--muted);margin-top:4px}
 </style>
 </head>
 <body>
@@ -219,6 +227,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);bor
   </div>
 </nav>
 
+<div id="skv" class="skv" hidden role="dialog" aria-label="Player skin"><div class="skc"><img id="skimg" alt="" draggable="false"><b id="sknm"></b><small id="sknote"></small></div></div>
 <script>
 /* ============ SETTINGS: edit this part ============ */
 const SERVER_NAME = "WhiteTier";
@@ -361,9 +370,70 @@ function buildTesters(list){
 
 /* ---------- small helpers ---------- */
 const chip=t=>`<span class="chip" style="background:${COLORS[baseTier(t)]}">${t}</span>`;
-const avatar=n=>`<span class="av">${esc(n.trim()[0]||"?").toUpperCase()}</span>`;
+const avatar=n=>{ const a=getArt(n); return a?`<span class="av sk" data-sk="${esc(n)}" role="button" tabindex="0" title="View skin"><img src="${a.head}" alt="" draggable="false"></span>`:`<span class="av">${esc(n.trim()[0]||"?").toUpperCase()}</span>`; };
 const tag=p=>p.status?`<span class="tag">${esc(p.status)}</span>`:"";
 const demoBox=txt=>`<div class="demo">${txt}</div>`;
+
+/* ---------- skins: read from the Sheet tab "Skins" and drawn on the page (no server needed) ---------- */
+const DEFAULT_SKIN="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABDklEQVR42u2auw4BQRRAZ8SXqBWiVAgJDQW1iEqnU1NR+wKVbNQUtrEJUWzpkdDqfIAvoN5kY8nsy8w51Uxmk82czMy9yb1SBFAq5F9CAfd8lSLFZIThIAABCEAAAkxGqsZ5VZLOE4w/AdnlqBfpDzrTBW+AFgLKw7nv2BgBh1nfd2xUGLQtR9iWo9cj+MvHjW5NwzygMVDKA56PU6o3eLu4kiiAAAQgAAEIQAACEKCaCn/Dfrf9uF6p1vUWkLYNcgXiPgFRsxm3PfPmZBWugPtx7Znnii2iAAAAAAAAAACATij36CXdXxBU/w+CwggCEIAABCAAAQhAAAIQYCap6w8Iu/4fu4B/6y8w/gq8AY5wNEkesHuWAAAAAElFTkSuQmCC";   // used when a player has no skin (a Skins row named DEFAULT replaces it)
+const skinKey=n=>String(n||"").trim().toLowerCase();
+const skinArt={}, skinSrc={};                          // lowercase name -> {head, body} pictures / saved skin text
+let defaultArt=null, skinsAt=0, skinsVer=0;
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+async function makeArt(src){
+  const img=await loadImg(src);
+  if(img.width!==64||(img.height!==64&&img.height!==32)) throw new Error("not a skin");
+  const legacy=img.height===32;
+  const sc=document.createElement("canvas"); sc.width=64; sc.height=64;
+  const sx=sc.getContext("2d",{willReadFrequently:true}); sx.imageSmoothingEnabled=false; sx.drawImage(img,0,0);
+  let slim=false;                                       // slim arms are 3 px wide: the last arm column is empty
+  if(!legacy){ const d=sx.getImageData(47,20,1,12).data; slim=true; for(let i=3;i<d.length;i+=4){ if(d[i]!==0){slim=false;break} } }
+  const mk=(w,h)=>{const c=document.createElement("canvas"); c.width=w; c.height=h; const x=c.getContext("2d"); x.imageSmoothingEnabled=false; return [c,x]};
+  const blit=(x,sx0,sy0,w,h,dx,dy,flip)=>{
+    if(flip){ x.save(); x.translate(dx+w,dy); x.scale(-1,1); x.drawImage(sc,sx0,sy0,w,h,0,0,w,h); x.restore(); }
+    else x.drawImage(sc,sx0,sy0,w,h,dx,dy,w,h);
+  };
+  const [hc,hx]=mk(8,8); blit(hx,8,8,8,8,0,0); blit(hx,40,8,8,8,0,0);            // head + hat layer
+  const [bc,bx]=mk(16,32), aw=slim?3:4;
+  blit(bx,8,8,8,8,4,0); blit(bx,40,8,8,8,4,0);                                    // head
+  blit(bx,20,20,8,12,4,8); if(!legacy) blit(bx,20,36,8,12,4,8);                  // body (+ jacket)
+  blit(bx,44,20,aw,12,slim?1:0,8); if(!legacy) blit(bx,44,36,aw,12,slim?1:0,8);   // arm on the left of the picture
+  if(legacy) blit(bx,44,20,aw,12,12,8,true);                                      // old 64x32 skins mirror the arm and leg
+  else { blit(bx,36,52,aw,12,12,8); blit(bx,52,52,aw,12,12,8); }
+  blit(bx,4,20,4,12,4,20); if(!legacy) blit(bx,4,36,4,12,4,20);                   // leg on the left of the picture
+  if(legacy) blit(bx,4,20,4,12,8,20,true);
+  else { blit(bx,20,52,4,12,8,20); blit(bx,4,52,4,12,8,20); }
+  return {head:hc.toDataURL(), body:bc.toDataURL()};
+}
+const defaultReady=makeArt(DEFAULT_SKIN).then(a=>{defaultArt=a}).catch(()=>{});
+const getArt=n=>skinArt[skinKey(n)]||skinArt.default||defaultArt;
+async function loadSkins(){
+  if(Date.now()-skinsAt<300000) return;                 // the skin list is checked every 5 minutes
+  skinsAt=Date.now();
+  let changed=false;
+  try{
+    const url="https://sheets.googleapis.com/v4/spreadsheets/"+SHEET_ID+"/values/"+encodeURIComponent("'Skins'!A2:B")+"?valueRenderOption=FORMATTED_VALUE&key="+API_KEY;
+    const res=await fetch(url,{cache:"no-store"});
+    if(!res.ok) return;                                 // no Skins tab yet: everybody gets the default skin
+    const j=await res.json(), next={};
+    for(const r of j.values||[]){ const k=skinKey(r[0]), s=String(r[1]==null?"":r[1]).trim(); if(k&&s) next[k]=s; }
+    for(const k of Object.keys(next)){
+      if(skinSrc[k]===next[k]) continue;
+      try{ skinArt[k]=await makeArt("data:image/png;base64,"+next[k]); skinSrc[k]=next[k]; changed=true; }catch(e){}
+    }
+    for(const k of Object.keys(skinSrc)) if(!next[k]){ delete skinSrc[k]; delete skinArt[k]; changed=true; }
+  }catch(e){}
+  if(changed) skinsVer++;
+}
+function openSkin(name){
+  const a=getArt(name); if(!a) return;
+  $("skimg").src=a.body; $("sknm").textContent=name;
+  $("sknote").textContent=skinSrc[skinKey(name)]?"Skin":"Default skin";
+  $("skv").hidden=false;
+}
+$("skv").onclick=()=>{ $("skv").hidden=true; };
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("skv").hidden=true; });
+document.addEventListener("click",e=>{ const el=e.target.closest(".av.sk"); if(el) openSkin(el.dataset.sk); });
 const INFO_ICON='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>';
 
 function legendHTML(){
@@ -587,6 +657,7 @@ async function loadData(){
 let lastSig="", loadedOnce=false;
 async function refresh(){
   const j=await loadData();
+  await defaultReady; await loadSkins();
   if(j){
     const modes=Array.isArray(j.gamemodes)?j.gamemodes:[];
     const b=buildPlayers(j.bedrock,modes), jv=buildPlayers(j.java,modes), t=buildTesters(j.testers);
@@ -597,7 +668,7 @@ async function refresh(){
     ["bedrock","java","testers"].forEach(k=>{ if(store[k]===undefined) store[k]={error:true}; });   // keep what is already shown
   }
   updated=new Date().toLocaleTimeString()+(usingSaved?" (saved copy, server unreachable)":"");
-  const sig=JSON.stringify([store.bedrock,store.java,store.testers]);
+  const sig=JSON.stringify([store.bedrock,store.java,store.testers,skinsVer]);
   if(sig!==lastSig){ lastSig=sig; render(!loadedOnce); }               // only redraw when the data actually changed
   else if($("foot")) $("foot").textContent="Checked "+updated+" · refreshes automatically";
   loadedOnce=true;
