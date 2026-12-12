@@ -3,7 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WhiteTier</title>
+<title>WhiteTier - Minecraft PvP Tier List &amp; Leaderboard (Bedrock &amp; Java)</title>
+<meta name="description" content="WhiteTier Minecraft PvP tier list and leaderboard. See player rankings, tiers and skins for Bedrock and Java in Sword, UHC, CPVP, Diamond SMP, Mace, Cart PvP and more.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://whitetier.github.io/">
+<meta name="theme-color" content="#0b0d12">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WhiteTier">
+<meta property="og:title" content="WhiteTier - Minecraft PvP Tier List &amp; Leaderboard">
+<meta property="og:description" content="Player rankings, tiers and skins for Bedrock and Java PvP gamemodes.">
+<meta property="og:url" content="https://whitetier.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="WhiteTier - Minecraft PvP Tier List &amp; Leaderboard">
+<meta name="twitter:description" content="Player rankings, tiers and skins for Bedrock and Java PvP gamemodes.">
+<!-- Google Search Console: paste your verification tag here (it looks like <meta name="google-site-verification" content="...">) -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"WhiteTier","url":"https://whitetier.github.io/","description":"Minecraft PvP tier list and leaderboard for Bedrock and Java."}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -36,8 +50,7 @@ body,.pc,.card,.mt,.infobtn,input,nav,.iconbtn,.av,.tag,.stat,.demo,code,.ic,.mi
 /* top bar */
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:-.01em;text-decoration:none}
-.logo{width:28px;height:28px;background:var(--ink);display:grid;place-items:center;color:var(--bg);font-size:16px;
-  clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+.logo{width:32px;height:32px;display:block;object-fit:contain;border-radius:8px}
 .iconbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center}
 .iconbtn:hover{border-color:var(--accent)}
 .iconbtn:hover svg{animation:wiggle 1s ease-in-out}
@@ -210,7 +223,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);bor
 <body>
 <div class="wrap">
   <div class="topbar">
-    <a class="brand" href="#bedrock"><span class="logo">W</span><span id="brand"></span></a>
+    <a class="brand" href="#bedrock"><img class="logo" src="logo.png" alt="" width="32" height="32" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='favicon.ico'}else{this.style.display='none'}"><span id="brand"></span></a>
     <button class="iconbtn" id="theme" aria-label="Switch light and dark mode"></button>
   </div>
   <main id="view"></main>
@@ -325,7 +338,6 @@ const svgIcon = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = {bedrock:undefined, java:undefined, testers:undefined};   // undefined=loading, null=not set up, {error}=failed
-const demo = {bedrock:false, testers:false};
 const mode = {bedrock:"Overall", java:"Overall"};
 let view = "bedrock", query = "", updated = "", testersHasCount = false, infoOpen = false;
 function defaultTesterDescription(name){return String(name).toUpperCase().includes(OWNER)?"I am owner":"I am a tester"}
@@ -378,7 +390,6 @@ function buildTesters(list){
 const chip=t=>`<span class="chip" style="background:${COLORS[baseTier(t)]}">${t}</span>`;
 const avatar=n=>{ const a=getArt(n); return a?`<span class="av sk${a.bust?" bust":""}" data-sk="${esc(n)}" role="button" tabindex="0" title="View skin"><img src="${a.bust||a.head}" alt="" draggable="false"></span>`:`<span class="av">${esc(n.trim()[0]||"?").toUpperCase()}</span>`; };
 const tag=p=>p.status?`<span class="tag">${esc(p.status)}</span>`:"";
-const demoBox=txt=>`<div class="demo">${txt}</div>`;
 
 /* ---------- skins: read from the Sheet tab "Skins" and drawn on the page (no server needed) ---------- */
 const DEFAULT_SKIN="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABDklEQVR42u2auw4BQRRAZ8SXqBWiVAgJDQW1iEqnU1NR+wKVbNQUtrEJUWzpkdDqfIAvoN5kY8nsy8w51Uxmk82czMy9yb1SBFAq5F9CAfd8lSLFZIThIAABCEAAAkxGqsZ5VZLOE4w/AdnlqBfpDzrTBW+AFgLKw7nv2BgBh1nfd2xUGLQtR9iWo9cj+MvHjW5NwzygMVDKA56PU6o3eLu4kiiAAAQgAAEIQAACEKCaCn/Dfrf9uF6p1vUWkLYNcgXiPgFRsxm3PfPmZBWugPtx7Znnii2iAAAAAAAAAACATij36CXdXxBU/w+CwggCEIAABCAAAQhAAAIQYCap6w8Iu/4fu4B/6y8w/gq8AY5wNEkesHuWAAAAAElFTkSuQmCC";   // used when a player has no skin (a Skins row named DEFAULT replaces it)
@@ -586,7 +597,6 @@ function boardView(key){
     return `<button class="mt" aria-pressed="${n===m}" data-m="${esc(n)}" style="--c:${mi.c}"><span class="mi">${iconHTML(n)}</span><span>${esc(n)}</span></button>`; }).join("");
   return `<div class="mtabs" id="mtabs"><span class="slider" id="slider"></span>${tabs}</div>`+
     `<div class="hero"><div><h1 id="htitle">${title}</h1><p class="sub" id="hsub">${subtxt}</p></div></div>`+
-    (demo[key]?demoBox("Showing demo data."):"")+
     `<button class="infobtn" id="infobtn" aria-expanded="${infoOpen}">${INFO_ICON}Information</button>`+
     `<div class="card infopanel" id="infopanel" ${infoOpen?"":"hidden"}><p style="margin:0 0 6px">Each tier has its listed point value (GT1 = 155 down to BT6 = 10). ?? means not tested and is worth 0 points. A player's overall score is the sum of their points in every gamemode. Tap an icon on a player to see the gamemode and tier. An R before a tier (like RHT1) means that gamemode was not tested for 15 days.</p><div class="legend" style="padding:0">${legendHTML()}</div></div>`+
     `<div class="bar"><input id="q" type="search" placeholder="Search player" aria-label="Search player" value="${esc(query)}"></div>`+
@@ -606,7 +616,7 @@ function testersView(){
   if(d===undefined) return head+`<div class="card"><div class="msg">Loading testers…</div></div>`;
   if(d===null||d.error) return head+`<div class="card"><div class="msg">${d&&d.error?"Couldn't load the tester list.":"The tester list is coming soon."}</div></div>`;
   const list=testersHasCount?[...d].sort((a,b)=>b.tested-a.tested||a.name.localeCompare(b.name)):[...d];
-  return head+(demo.testers?demoBox("Showing demo data."):"")+
+  return head+
     `<div class="tester-list">`+list.map((t,i)=>{const profile=profileFor(t.name);const isOwner=String(t.name).toUpperCase().includes(OWNER);const role=isOwner?"Owner":"Tester";const desc=profile.description||defaultTesterDescription(t.name);const skin=profile.skin?`<img class="tester-skin" src="${profile.skin}" alt="${esc(t.name)} profile skin">`:`<div class="tester-skin" style="display:grid;place-items:center;font-size:26px;font-weight:800">${esc((t.name.trim()[0]||"?").toUpperCase())}</div>`;
       return `<article class="pc tester-card" style="--i:${Math.min(i,12)}"><div class="pcb"><div class="tester-profile">${skin}<div class="tester-meta"><div class="tester-name">${esc(t.name)} <span class="tester-role">${role}</span></div><div class="tester-desc">${esc(desc)}</div></div></div><div class="tester-actions">${testersHasCount?`<div class="tester-score">${t.tested}<small>players tested</small></div>`:""}</div></div></article>`;
     }).join("")+`</div>`;
@@ -670,9 +680,8 @@ function route(){
 }
 window.addEventListener("hashchange",route);
 
-/* ---------- data (straight from the Google Sheet; the bot's link is the backup; the last good copy is kept in this browser) ---------- */
-const CACHE_KEY="whitetier-data";
-let usingSaved=false;
+/* ---------- data (straight from the Google Sheet; the bot's link is the backup) ---------- */
+try{localStorage.removeItem("whitetier-data")}catch(e){}   // old saved copy from earlier versions of this page
 
 /* ---- read the Google Sheet directly (tabs: Bedrock, Java, Testers) ---- */
 function parseEditionRows(values){
@@ -706,8 +715,6 @@ async function loadData(){
     try{
       const j=await loadFromSheet();
       if(j.bedrock.length||j.java.length){          // an empty answer is never trusted
-        try{localStorage.setItem(CACHE_KEY,JSON.stringify(j))}catch(e){}
-        usingSaved=false;
         return j;
       }
     }catch(e){}
@@ -717,13 +724,9 @@ async function loadData(){
     const res=await fetch(DATA_URL,{cache:"no-store"});
     if(!res.ok) throw new Error(res.status);
     const j=await res.json();
-    try{localStorage.setItem(CACHE_KEY,JSON.stringify(j))}catch(e){}
-    usingSaved=false;
     return j;
   }catch(e){
-    // nothing reachable: show the last copy this browser saved, if there is one
-    try{ const s=localStorage.getItem(CACHE_KEY); if(s){ usingSaved=true; return JSON.parse(s); } }catch(e2){}
-    return null;
+    return null;                                  // nothing reachable
   }
 }
 let lastSig="", loadedOnce=false;
@@ -739,7 +742,7 @@ async function refresh(){
   }else{
     ["bedrock","java","testers"].forEach(k=>{ if(store[k]===undefined) store[k]={error:true}; });   // keep what is already shown
   }
-  updated=new Date().toLocaleTimeString()+(usingSaved?" (saved copy, server unreachable)":"");
+  updated=new Date().toLocaleTimeString();
   const sig=JSON.stringify([store.bedrock,store.java,store.testers,skinsVer]);
   if(sig!==lastSig){ lastSig=sig; render(!loadedOnce); }               // only redraw when the data actually changed
   else if($("foot")) $("foot").textContent="Checked "+updated+" · refreshes automatically";
